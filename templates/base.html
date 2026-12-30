@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Studyspace{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header><a class="brand" href="{{ url_for('index') }}"><span class="mark">S</span> Studyspace</a><span class="tag">STUDY WORKSPACE</span></header>
+  <main>{% block content %}{% endblock %}</main>
+  <footer>Studyspace · Built for learning</footer>
+</body>
+</html>
