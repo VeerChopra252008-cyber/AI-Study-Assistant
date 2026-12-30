@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}{{ note.title }} · Studyspace{% endblock %}
+{% block content %}
+<a class="back" href="{{ url_for('index') }}">← All study sets</a>
+<section class="hero"><div class="eyebrow">{{ note.mode }}</div><h1>{{ note.title }}</h1><p>Review the summary and test your recall.</p></section>
+<div class="layout">
+  <div>
+    <section class="panel"><h2>Key summary</h2><ul>{% for line in guide.summary %}<li>{{ line }}</li>{% endfor %}</ul></section>
+    <section class="panel"><h2>Flashcards</h2><p class="muted">Open each card to reveal its answer.</p>
+      {% for card in guide.cards %}<details><summary>{{ card.question }}</summary><p>{{ card.answer }}</p></details>{% endfor %}
+    </section>
+    <section class="panel"><h2>Original notes</h2><div class="notes">{{ note.body }}</div></section>
+  </div>
+  <aside class="panel"><h2>Ask your notes</h2><p class="muted">Ask a question about this study set.</p>
+    <form method="post"><label for="question">Your question</label><textarea id="question" name="question" rows="4" maxlength="500" required placeholder="What is the main function of...?"></textarea><button>Find answer</button></form>
+    {% if answer %}<div class="answer"><strong>Answer</strong><p>{{ answer }}</p></div>{% endif %}
+  </aside>
+</div>
+{% endblock %}
