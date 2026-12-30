@@ -1,0 +1,54 @@
+import os
+import tempfile
+import unittest
+from io import BytesIO
+from pathlib import Path
+from unittest.mock import patch
+
+from app import create_app, local_answer, local_guide
+
+
+NOTES = ('Photosynthesis converts light energy into chemical energy. '
+         'Chlorophyll absorbs light in the chloroplasts of plant cells. '
+         'The Calvin cycle helps build sugars using chemical energy.')
+
+
+class StudyAppTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.env = patch.dict(os.environ, {'OPENAI_API_KEY': ''})
+        self.env.start()
+        self.app = create_app(Path(self.temp.name) / 'test.sqlite3')
+        self.app.config['TESTING'] = True
+        self.client = self.app.test_client()
+
+    def tearDown(self):
+        self.env.stop()
+        self.temp.cleanup()
+
+    def test_home_and_save(self):
+        self.assertEqual(self.client.get('/').status_code, 200)
+        result = self.client.post('/notes', data={'title': 'Biology', 'body': NOTES}, follow_redirects=True)
+        self.assertEqual(result.status_code, 200)
+        self.assertIn(b'Local study mode', result.data)
+        self.assertIn(b'Biology', self.client.get('/').data)
+        answer = self.client.post('/notes/1', data={'question': 'What does chlorophyll absorb?'})
+        self.assertIn(b'Chlorophyll absorbs light', answer.data)
+
+    def test_text_upload(self):
+        result = self.client.post('/notes', data={'title': 'Upload', 'file': (BytesIO(NOTES.encode()), 'notes.txt')}, follow_redirects=True)
+        self.assertEqual(result.status_code, 200)
+        self.assertIn(b'Original notes', result.data)
+
+    def test_invalid_input(self):
+        self.assertEqual(self.client.post('/notes', data={'title': 'Short', 'body': 'hi'}).status_code, 400)
+        self.assertEqual(self.client.get('/notes/999').status_code, 404)
+
+    def test_local_tools(self):
+        self.assertTrue(local_guide(NOTES)['summary'])
+        self.assertTrue(local_guide(NOTES)['cards'])
+        self.assertIn('could not find', local_answer(NOTES, 'quantum submarine'))
+
+
+if __name__ == '__main__':
+    unittest.main()
