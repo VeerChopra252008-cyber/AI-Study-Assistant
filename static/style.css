@@ -63,3 +63,45 @@ pre{background:#20283d;color:#edf1ff;border-radius:10px;padding:14px;overflow:au
 .danger-button{background:#a12c3c}
 .danger-button:hover{background:#812230}
 .secondary-button{color:#4039ac;text-decoration:none;border:1px solid #c5cddd;border-radius:10px;padding:10px 18px;font-weight:650}
+.main-nav{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.main-nav a,.back{color:#5147bc;text-decoration:none;font-weight:650}
+.theme-toggle{margin:0;padding:8px 12px;font-size:.86rem}
+.study-tools,.metric-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:20px}
+.tool-tile,.metric{display:block;border:1px solid #dce2ed;background:#fff;border-radius:14px;padding:16px;text-decoration:none;color:inherit}
+.tool-tile:hover{border-color:#655cdb}
+.metric span{color:#58647b;font-weight:650}
+.metric strong{display:block;font-size:2rem;color:#5147bc}
+.activity-chart{display:flex;gap:clamp(8px,3vw,28px);align-items:end;max-width:620px}
+.chart-column{flex:1;text-align:center;min-width:0}
+.bar-track{height:140px;display:flex;align-items:end;background:#edf0f8;border-radius:8px;overflow:hidden}
+.bar-fill{width:100%;background:linear-gradient(#8b80f5,#5147bc);border-radius:8px}
+.result-row{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #dce2ed;padding:12px 0}
+.quiz-question legend{font-weight:750;color:#5147bc;padding:0 6px}
+.quiz-option{display:flex;align-items:center;gap:10px;border:1px solid #dce2ed;border-radius:9px;padding:10px}
+.quiz-option input{width:auto;accent-color:#655cdb}
+.correct-text{color:#16704e}.incorrect-text{color:#a12c3c}
+.inline-button{display:inline-block;margin-top:12px}
+.map-root{width:fit-content;margin:0 auto 18px;padding:14px 24px;background:#5147bc;color:white;border-radius:14px;font-size:1.2rem;font-weight:750;text-align:center}
+.map-controls{text-align:center;margin-bottom:18px}
+.map-controls button{margin:3px;font-size:.85rem;padding:7px 12px}
+.map-branches{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.map-branch{margin:0;border-left:4px solid #655cdb;background:#f8f7ff;overflow-wrap:anywhere}
+.map-branch:nth-child(3n+2){border-left-color:#16847c}
+.map-branch:nth-child(3n){border-left-color:#b16a28}
+[data-theme="dark"]{color-scheme:dark;background:#111522;color:#e4e8f5}
+[data-theme="dark"] body{background:radial-gradient(ellipse at top right,#242247 0,transparent 42%),#111522}
+[data-theme="dark"] header,[data-theme="dark"] .panel,[data-theme="dark"] .tool-tile,[data-theme="dark"] .metric{background:#1c2233;border-color:#343d53}
+[data-theme="dark"] .brand,[data-theme="dark"] .back,[data-theme="dark"] .main-nav a,[data-theme="dark"] .eyebrow,[data-theme="dark"] .tag,[data-theme="dark"] .metric strong,[data-theme="dark"] .quiz-question legend{color:#b9b1ff}
+[data-theme="dark"] .hero p,[data-theme="dark"] .muted,[data-theme="dark"] .hint,[data-theme="dark"] small,[data-theme="dark"] .metric span{color:#b2bdd3}
+[data-theme="dark"] input,[data-theme="dark"] textarea{background:#151a29;border-color:#46516b;color:#e4e8f5}
+[data-theme="dark"] .summary-panel{background:linear-gradient(135deg,#1c2233,#29264a)}
+[data-theme="dark"] .note-section,[data-theme="dark"] .flashcard,[data-theme="dark"] .map-branch,[data-theme="dark"] .library-item,[data-theme="dark"] .original{background:#242940;border-color:#414965}
+[data-theme="dark"] .section-number,[data-theme="dark"] .answer{background:#343052;color:#e4e1ff}
+[data-theme="dark"] details,[data-theme="dark"] .quiz-option,[data-theme="dark"] .result-row,[data-theme="dark"] footer,[data-theme="dark"] .secondary-button{border-color:#414965}
+[data-theme="dark"] .secondary-button,[data-theme="dark"] .card-label,[data-theme="dark"] .code-label{color:#b9b1ff}
+[data-theme="dark"] .delete-link{background:#33232d;color:#ffacb7;border-color:#71404b}
+[data-theme="dark"] .bar-track{background:#30364a}
+[data-theme="dark"] .correct-text{color:#76ddb1}
+[data-theme="dark"] .incorrect-text,[data-theme="dark"] .error{color:#ffacb7}
+[data-theme="dark"] .error{background:#39232d}
+@media(max-width:540px){header{align-items:flex-start;gap:12px;flex-direction:column}.main-nav{gap:12px}}
