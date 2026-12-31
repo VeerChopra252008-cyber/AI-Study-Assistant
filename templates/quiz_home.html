@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block content %}
+<a class="back" href="{{ url_for('detail', note_id=note.id) }}">← Back to study set</a>
+<section class="hero"><div class="eyebrow">PRACTICE STUDIO</div><h1>Quiz generator</h1><p>Test your understanding of {{ note.title }} with multiple-choice questions.</p></section>
+<section class="panel">
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  <h2>Generate a practice quiz</h2><p class="muted">Studyspace uses your configured AI model when available. Otherwise it creates a simple local practice quiz.</p>
+  <form method="post" action="{{ url_for('generate_quiz', note_id=note.id) }}"><button>Generate quiz</button></form>
+  {% if quiz %}<p class="hint">Latest quiz · {{ quiz.mode }} · {{ quiz.created[:10] }}</p><a class="secondary-button inline-button" href="{{ url_for('take_quiz', quiz_id=quiz.id) }}">Take latest quiz →</a>{% endif %}
+</section>
+{% endblock %}
