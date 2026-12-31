@@ -11,6 +11,9 @@ A beginner-friendly Flask web app that turns lecture notes into summaries and fl
 - Delete a saved set from the library or its detail page after confirming.
 - Use optional local Ollama or OpenAI generation, with a built-in text-based fallback.
 - Browse a formatted study outline with numbered sections, bullet points, and code blocks.
+- Switch between dark and light themes, with your preference remembered in the browser.
+- Generate multiple-choice quizzes, review explanations, and save scores.
+- Explore expandable mind maps and view a dashboard of study activity and quiz accuracy.
 
 ## Run locally
 
@@ -65,6 +68,12 @@ $env:OPENAI_API_KEY = "your-api-key"
 AI mode sends the notes and any question to the OpenAI API and may incur usage charges. Use notes you are allowed to share. If the API is unavailable, the app falls back to local processing. Keep API keys out of committed files.
 
 ## How it works
+
+### Study tools
+
+Open any saved set and choose **Practice quiz** or **Mind map**. Quizzes use the configured AI model when available and fall back to simple local questions. The dashboard records distinct sets opened or practiced per UTC day and stores quiz results in SQLite. Mind maps group recognized headings and points from the notes. Deleting a set also removes its quizzes and activity records.
+
+The theme toggle saves the choice in browser local storage. Dark mode is the default. Existing databases are updated automatically with new tables when the app starts.
 
 1. The browser submits the study set form to Flask.
 2. Flask reads pasted text or extracts text from a PDF with pypdf.
