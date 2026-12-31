@@ -9,6 +9,7 @@ from io import BytesIO
 from pathlib import Path
 
 from flask import Flask, abort, g, redirect, render_template, request, url_for
+from note_format import organize_notes
 
 BASE = Path(__file__).resolve().parent
 MAX_FILE_BYTES = 25 * 1024 * 1024
@@ -204,7 +205,8 @@ def create_app(database=None):
             question = request.form.get('question', '').strip()[:500]
             if question:
                 answer = ai_response(note['body'], question) or local_answer(note['body'], question)
-        return render_template('detail.html', note=note, guide=json.loads(note['guide']), answer=answer)
+        return render_template('detail.html', note=note, guide=json.loads(note['guide']),
+                               organized=organize_notes(note['body']), answer=answer)
 
     @app.errorhandler(413)
     def too_large(error):
