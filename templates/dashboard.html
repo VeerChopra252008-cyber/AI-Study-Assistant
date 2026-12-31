@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Progress dashboard · Studyspace{% endblock %}
+{% block content %}
+<section class="hero"><div class="eyebrow">LEARNING ANALYTICS</div><h1>Progress dashboard</h1><p>See your study activity and quiz results over time.</p></section>
+<div class="metric-grid">
+  <section class="metric"><span>Study sets</span><strong>{{ sets }}</strong></section>
+  <section class="metric"><span>Quiz attempts</span><strong>{{ attempts }}</strong></section>
+  <section class="metric"><span>Quiz accuracy</span><strong>{{ (accuracy|string + '%') if accuracy is not none else '—' }}</strong></section>
+</div>
+<section class="panel"><div class="eyebrow">LAST 7 DAYS</div><h2>Study activity</h2>
+  <p class="muted">Each bar counts distinct study sets opened or practiced that day (UTC).</p>
+  <div class="activity-chart">
+    {% for day in week %}<div class="chart-column" title="{{ day.date }} · {{ day.count }} sets">
+      <span>{{ day.count }}</span><div class="bar-track"><div class="bar-fill" style="height:{{ 100 * day.count / maximum }}%"></div></div><small>{{ day.label }}</small>
+    </div>{% endfor %}
+  </div>
+</section>
+<section class="panel"><h2>Recent quiz results</h2>
+  {% for attempt in recent %}<div class="result-row"><strong>{{ attempt.title }}</strong><span>{{ attempt.score }}/{{ attempt.total }} · {{ attempt.created[:10] }}</span></div>
+  {% else %}<p class="muted">Complete a practice quiz to see your results here.</p>{% endfor %}
+</section>
+{% endblock %}
