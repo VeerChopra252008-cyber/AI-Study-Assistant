@@ -1,7 +1,8 @@
 {% extends "base.html" %}
 {% block title %}{{ note.title }} · Studyspace{% endblock %}
 {% block content %}
-<a class="back" href="{{ url_for('index') }}">← All study sets</a>
+<div class="set-actions"><a class="back" href="{{ url_for('index') }}">← All study sets</a>
+  <a class="delete-link" href="{{ url_for('delete_note', note_id=note.id) }}">Delete set</a></div>
 <section class="hero"><div class="eyebrow">{{ note.mode }}</div><h1>{{ note.title }}</h1><p>Review the summary and test your recall.</p></section>
 <div class="layout">
   <div>
