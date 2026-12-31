@@ -47,6 +47,17 @@ class StudyAppTests(unittest.TestCase):
         self.assertEqual(self.client.post('/notes', data={'title': 'Short', 'body': 'hi'}).status_code, 400)
         self.assertEqual(self.client.get('/notes/999').status_code, 404)
 
+    def test_delete_requires_confirmation(self):
+        self.client.post('/notes', data={'title': 'First set', 'body': NOTES})
+        self.client.post('/notes', data={'title': 'Second set', 'body': NOTES})
+        self.assertIn(b'Delete', self.client.get('/').data)
+        self.assertIn(b'Delete permanently', self.client.get('/notes/1/delete').data)
+        self.assertEqual(self.client.get('/notes/1').status_code, 200)
+        self.assertEqual(self.client.post('/notes/1/delete').status_code, 302)
+        self.assertEqual(self.client.get('/notes/1').status_code, 404)
+        self.assertEqual(self.client.get('/notes/2').status_code, 200)
+        self.assertEqual(self.client.post('/notes/999/delete').status_code, 404)
+
     def test_file_size_limit(self):
         reader = Mock(return_value=SimpleNamespace(pages=[SimpleNamespace(extract_text=lambda: NOTES)]))
         with patch.dict(sys.modules, {'pypdf': SimpleNamespace(PdfReader=reader)}):
