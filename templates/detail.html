@@ -5,11 +5,30 @@
 <section class="hero"><div class="eyebrow">{{ note.mode }}</div><h1>{{ note.title }}</h1><p>Review the summary and test your recall.</p></section>
 <div class="layout">
   <div>
-    <section class="panel"><h2>Key summary</h2><ul>{% for line in guide.summary %}<li>{{ line }}</li>{% endfor %}</ul></section>
-    <section class="panel"><h2>Flashcards</h2><p class="muted">Open each card to reveal its answer.</p>
-      {% for card in guide.cards %}<details><summary>{{ card.question }}</summary><p>{{ card.answer }}</p></details>{% endfor %}
+    <section class="panel summary-panel"><div class="eyebrow">QUICK REVIEW</div><h2>Key summary</h2>
+      <ul class="summary-list">{% for line in guide.summary %}<li>{{ line }}</li>{% endfor %}</ul>
     </section>
-    <section class="panel"><h2>Original notes</h2><div class="notes">{{ note.body }}</div></section>
+    <section class="panel"><div class="eyebrow">STUDY OUTLINE</div><h2>Organized notes</h2>
+      <p class="muted">Sections and points are arranged from your uploaded text.</p>
+      <div class="outline">
+      {% for section in organized %}
+        <article class="note-section">
+          <div class="section-heading"><span class="section-number">{{ '%02d'|format(loop.index) }}</span><h3>{{ section.title }}</h3></div>
+          <ul class="point-list">
+          {% for block in section.blocks %}
+            {% if block.kind == 'code' %}
+              <li class="code-item"><span class="code-label">Code</span><pre><code>{{ block.text }}</code></pre></li>
+            {% else %}<li>{{ block.text }}</li>{% endif %}
+          {% endfor %}
+          </ul>
+        </article>
+      {% else %}<p class="muted">No formatted sections found. Open the original text below.</p>{% endfor %}
+      </div>
+      <details class="original"><summary>View original extracted text</summary><div class="notes">{{ note.body }}</div></details>
+    </section>
+    <section class="panel"><div class="eyebrow">PRACTICE</div><h2>Flashcards</h2><p class="muted">Open each card to reveal its answer.</p>
+      {% for card in guide.cards %}<details class="flashcard"><summary><span class="card-label">Card {{ loop.index }}</span>{{ card.question }}</summary><p>{{ card.answer }}</p></details>{% endfor %}
+    </section>
   </div>
   <aside class="panel"><h2>Ask your notes</h2><p class="muted">Ask a question about this study set.</p>
     <form method="post"><label for="question">Your question</label><textarea id="question" name="question" rows="4" maxlength="500" required placeholder="What is the main function of...?"></textarea><button>Find answer</button></form>
