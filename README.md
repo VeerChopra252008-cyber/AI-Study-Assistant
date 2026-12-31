@@ -8,6 +8,7 @@ A beginner-friendly Flask web app that turns lecture notes into summaries and fl
 - Generate a summary and revealable flashcards.
 - Ask questions about a saved study set.
 - Reopen saved sets from the home page.
+- Delete a saved set from the library or its detail page after confirming.
 - Use optional local Ollama or OpenAI generation, with a built-in text-based fallback.
 - Browse a formatted study outline with numbered sections, bullet points, and code blocks.
 
