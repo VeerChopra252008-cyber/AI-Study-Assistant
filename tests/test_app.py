@@ -8,6 +8,7 @@ from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
 from app import MAX_FILE_BYTES, ai_response, create_app, local_answer, local_guide, study_context
+from note_format import organize_notes
 
 
 NOTES = ('Photosynthesis converts light energy into chemical energy. '
@@ -40,7 +41,7 @@ class StudyAppTests(unittest.TestCase):
     def test_text_upload(self):
         result = self.client.post('/notes', data={'title': 'Upload', 'file': (BytesIO(NOTES.encode()), 'notes.txt')}, follow_redirects=True)
         self.assertEqual(result.status_code, 200)
-        self.assertIn(b'Original notes', result.data)
+        self.assertIn(b'View original extracted text', result.data)
 
     def test_invalid_input(self):
         self.assertEqual(self.client.post('/notes', data={'title': 'Short', 'body': 'hi'}).status_code, 400)
@@ -66,6 +67,15 @@ class StudyAppTests(unittest.TestCase):
         context = study_context(body, 'What does the zephyrmeter measure?')
         self.assertIn('zephyrmeter', context)
         self.assertLess(len(context), len(body))
+
+    def test_organized_notes(self):
+        body = 'Aim\n- Measure distance.\nCode\n#include <iostream>\nint main() {\n  return 0;\n}\nConclusion\nThe meter works.'
+        sections = organize_notes(body)
+        self.assertEqual([s['title'] for s in sections], ['Aim', 'Code', 'Conclusion'])
+        self.assertTrue(any(b['kind'] == 'code' for b in sections[1]['blocks']))
+        result = self.client.post('/notes', data={'title': 'Formatted', 'body': body}, follow_redirects=True)
+        self.assertIn(b'Organized notes', result.data)
+        self.assertIn(b'View original extracted text', result.data)
 
     def test_local_tools(self):
         self.assertTrue(local_guide(NOTES)['summary'])
