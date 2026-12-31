@@ -8,7 +8,7 @@ A beginner-friendly Flask web app that turns lecture notes into summaries and fl
 - Generate a summary and revealable flashcards.
 - Ask questions about a saved study set.
 - Reopen saved sets from the home page.
-- Use optional OpenAI generation or the built-in offline study mode.
+- Use optional local Ollama or OpenAI generation, with a built-in text-based fallback.
 
 ## Run locally
 
@@ -32,7 +32,24 @@ python3 -m venv .venv
 
 Open [http://127.0.0.1:5000](http://127.0.0.1:5000). Enter a title and paste notes, then select **Generate study set**.
 
-## Optional AI mode
+## Optional local AI with Ollama
+
+Install [Ollama](https://ollama.com/download), then download a model in a terminal
+
+```powershell
+ollama run qwen3:1.7b
+```
+
+After it responds, type `/bye`. Keep the Ollama application running. In the project terminal, start Studyspace with
+
+```powershell
+$env:OLLAMA_MODEL = "qwen3:1.7b"
+.\.venv\Scripts\python.exe app.py
+```
+
+On macOS or Linux, use `export OLLAMA_MODEL=qwen3:1.7b` and `.venv/bin/python app.py`. Local inference requires disk space and memory, with no paid API key. If Ollama is unavailable or returns an invalid guide, the app falls back to local study mode. Create a new study set to see the generation mode.
+
+## Optional OpenAI mode
 
 The app works without an API key. To enable AI generation, set the `OPENAI_API_KEY` environment variable in the terminal before starting the app. Optionally set `OPENAI_MODEL` to a model available to your API account. The default is `gpt-4o-mini`.
 
@@ -49,7 +66,7 @@ AI mode sends the notes and any question to the OpenAI API and may incur usage c
 
 1. The browser submits the study set form to Flask.
 2. Flask reads pasted text or extracts text from a PDF with pypdf.
-3. With an API key, the app requests a summary and flashcards from the AI model. Without one, it ranks sentences by word frequency and creates fill-in-the-blank cards.
+3. With Ollama configured or an API key set, the app requests a summary and flashcards from the AI model. Otherwise it ranks sentences by word frequency and creates fill-in-the-blank cards.
 4. Flask saves the notes and generated study guide in a local SQLite database.
 5. The detail page displays the guide. Questions use the AI model when available or retrieve a passage by matching words in the notes.
 
