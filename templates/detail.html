@@ -4,6 +4,10 @@
 <div class="set-actions"><a class="back" href="{{ url_for('index') }}">← All study sets</a>
   <a class="delete-link" href="{{ url_for('delete_note', note_id=note.id) }}">Delete set</a></div>
 <section class="hero"><div class="eyebrow">{{ note.mode }}</div><h1>{{ note.title }}</h1><p>Review the summary and test your recall.</p></section>
+<nav class="study-tools" aria-label="Study tools">
+  <a class="tool-tile" href="{{ url_for('quiz_home', note_id=note.id) }}"><strong>Practice quiz</strong><small>Generate questions and score your answers →</small></a>
+  <a class="tool-tile" href="{{ url_for('view_mind_map', note_id=note.id) }}"><strong>Mind map</strong><small>Explore connected topics →</small></a>
+</nav>
 <div class="layout">
   <div>
     <section class="panel summary-panel"><div class="eyebrow">QUICK REVIEW</div><h2>Key summary</h2>
