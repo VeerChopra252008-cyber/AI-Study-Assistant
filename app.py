@@ -11,6 +11,7 @@ from pathlib import Path
 from flask import Flask, abort, g, redirect, render_template, request, url_for
 
 BASE = Path(__file__).resolve().parent
+MAX_FILE_BYTES = 25 * 1024 * 1024
 STOP = set('the a an and or but in on at to of for is are was were be been it this that with as by from has have had can will its their they them these those what why how which who'.split())
 
 
@@ -115,7 +116,8 @@ def ollama_response(text, question, model):
 
 def create_app(database=None):
     app = Flask(__name__)
-    app.config.update(DATABASE=str(database or BASE / 'study.sqlite3'), MAX_CONTENT_LENGTH=5 * 1024 * 1024)
+    # Allow room for the multipart form around a 25 MiB file.
+    app.config.update(DATABASE=str(database or BASE / 'study.sqlite3'), MAX_CONTENT_LENGTH=MAX_FILE_BYTES + 1024 * 1024)
 
     def db():
         if 'db' not in g:
@@ -147,8 +149,10 @@ def create_app(database=None):
         if upload and upload.filename:
             try:
                 ext = Path(upload.filename).suffix.lower()
-                raw = upload.read()
-                if ext == '.pdf':
+                raw = upload.read(MAX_FILE_BYTES + 1)
+                if len(raw) > MAX_FILE_BYTES:
+                    error = 'File too large. Please use a file of 25 MB or less.'
+                elif ext == '.pdf':
                     from pypdf import PdfReader
                     body = '\n'.join(page.extract_text() or '' for page in PdfReader(BytesIO(raw)).pages)
                 elif ext == '.txt':
@@ -185,7 +189,7 @@ def create_app(database=None):
 
     @app.errorhandler(413)
     def too_large(error):
-        return 'File too large. Please use a file under 5 MB.', 413
+        return 'Upload too large. Please use a file of 25 MB or less.', 413
 
     return app
 
