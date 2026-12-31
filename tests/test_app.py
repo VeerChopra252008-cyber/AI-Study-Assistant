@@ -7,7 +7,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
-from app import MAX_FILE_BYTES, ai_response, create_app, local_answer, local_guide
+from app import MAX_FILE_BYTES, ai_response, create_app, local_answer, local_guide, study_context
 
 
 NOTES = ('Photosynthesis converts light energy into chemical energy. '
@@ -54,6 +54,18 @@ class StudyAppTests(unittest.TestCase):
         reader.assert_called_once()
         result = self.client.post('/notes', data={'title': 'Too large', 'file': (BytesIO(b'x' * (MAX_FILE_BYTES + 1)), 'notes.pdf')})
         self.assertIn(b'25 MB or less', result.data)
+
+    def test_long_notes_and_late_question(self):
+        body = ('Ordinary lecture material about plants. ' * 1000 +
+                'The zephyrmeter measures atmospheric wind speed.')
+        result = self.client.post('/notes', data={'title': 'Long notes', 'body': body}, follow_redirects=True)
+        self.assertEqual(result.status_code, 200)
+        self.assertIn(b'zephyrmeter', result.data)
+        answer = self.client.post('/notes/1', data={'question': 'What does the zephyrmeter measure?'})
+        self.assertIn(b'zephyrmeter', answer.data)
+        context = study_context(body, 'What does the zephyrmeter measure?')
+        self.assertIn('zephyrmeter', context)
+        self.assertLess(len(context), len(body))
 
     def test_local_tools(self):
         self.assertTrue(local_guide(NOTES)['summary'])
