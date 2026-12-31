@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero"><div class="eyebrow">QUIZ COMPLETE</div><h1>{{ score }}/{{ total }} correct</h1><p>{{ note.title }} · Your result has been saved to the dashboard.</p></section>
+{% for q in questions %}{% set i = loop.index0 %}
+  <section class="panel"><div class="eyebrow">QUESTION {{ loop.index }}</div><h2>{{ q.question }}</h2>
+    <p class="{{ 'correct-text' if selected[i] == q.correct else 'incorrect-text' }}">Your answer · {{ q.options[selected[i]] }}</p>
+    <p><strong>Correct answer</strong> · {{ q.options[q.correct] }}</p><p class="muted">{{ q.explanation }}</p>
+  </section>
+{% endfor %}
+<a class="secondary-button" href="{{ url_for('dashboard') }}">View dashboard</a>
+<a class="secondary-button" href="{{ url_for('quiz_home', note_id=note.id) }}">Back to quizzes</a>
+{% endblock %}
