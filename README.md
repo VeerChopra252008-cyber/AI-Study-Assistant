@@ -70,7 +70,7 @@ AI mode sends the notes and any question to the OpenAI API and may incur usage c
 4. Flask saves the notes and generated study guide in a local SQLite database.
 5. The detail page displays the guide. Questions use the AI model when available or retrieve a passage by matching words in the notes.
 
-The local mode uses simple English word matching. It cannot reliably answer questions requiring inference. Scanned PDFs need OCR first, which this project does not provide. Notes are limited to 24,000 characters and uploads to 5 MB. AI outputs can contain mistakes, so compare them with the original notes.
+The local mode uses simple English word matching. It cannot reliably answer questions requiring inference. Scanned PDFs need OCR first, which this project does not provide. Notes are limited to 24,000 characters and uploads to 25 MB. A PDF can exceed the text limit even when its file size is below 25 MB. AI outputs can contain mistakes, so compare them with the original notes.
 
 ### Data flow
 
