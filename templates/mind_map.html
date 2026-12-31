@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<a class="back" href="{{ url_for('detail', note_id=note.id) }}">← Back to study set</a>
+<section class="hero"><div class="eyebrow">VISUAL STUDY</div><h1>Mind map</h1><p>Expand each topic to explore the points connected to it.</p></section>
+<section class="panel">
+  <div class="map-root">{{ map.title }}</div>
+  {% if map.branches %}
+  <div class="map-controls"><button type="button" id="expand-map">Expand all</button><button type="button" id="collapse-map">Collapse all</button></div>
+  <div class="map-branches">
+    {% for branch in map.branches %}<details class="map-branch" open><summary>{{ branch.title }}</summary>
+      <ul>{% for point in branch.points %}<li>{{ point }}</li>{% endfor %}</ul>
+    </details>{% endfor %}
+  </div>
+  <script>
+    document.getElementById('expand-map').onclick = () => document.querySelectorAll('.map-branch').forEach(n => n.open = true);
+    document.getElementById('collapse-map').onclick = () => document.querySelectorAll('.map-branch').forEach(n => n.open = false);
+  </script>
+  {% else %}<p class="muted">This set has no text sections to map yet.</p>{% endif %}
+</section>
+{% endblock %}
