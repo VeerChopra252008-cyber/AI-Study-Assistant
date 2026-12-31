@@ -4,10 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Studyspace{% endblock %}</title>
+  <script src="{{ url_for('static', filename='theme.js') }}"></script>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-  <header><a class="brand" href="{{ url_for('index') }}"><span class="mark">S</span> Studyspace</a><span class="tag">STUDY WORKSPACE</span></header>
+  <header><a class="brand" href="{{ url_for('index') }}"><span class="mark">S</span> Studyspace</a>
+    <nav class="main-nav" aria-label="Main navigation">
+      <a href="{{ url_for('index') }}">Library</a>
+      <a href="{{ url_for('dashboard') }}">Dashboard</a>
+      <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Toggle color theme">Change theme</button>
+    </nav>
+  </header>
   <main>{% block content %}{% endblock %}</main>
   <footer>Studyspace · Built for learning</footer>
 </body>
