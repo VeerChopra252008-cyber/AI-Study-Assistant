@@ -1,11 +1,13 @@
 import os
+import sys
 import tempfile
 import unittest
 from io import BytesIO
 from pathlib import Path
-from unittest.mock import patch
+from types import SimpleNamespace
+from unittest.mock import Mock, patch
 
-from app import ai_response, create_app, local_answer, local_guide
+from app import MAX_FILE_BYTES, ai_response, create_app, local_answer, local_guide
 
 
 NOTES = ('Photosynthesis converts light energy into chemical energy. '
@@ -43,6 +45,15 @@ class StudyAppTests(unittest.TestCase):
     def test_invalid_input(self):
         self.assertEqual(self.client.post('/notes', data={'title': 'Short', 'body': 'hi'}).status_code, 400)
         self.assertEqual(self.client.get('/notes/999').status_code, 404)
+
+    def test_file_size_limit(self):
+        reader = Mock(return_value=SimpleNamespace(pages=[SimpleNamespace(extract_text=lambda: NOTES)]))
+        with patch.dict(sys.modules, {'pypdf': SimpleNamespace(PdfReader=reader)}):
+            result = self.client.post('/notes', data={'title': 'Large PDF', 'file': (BytesIO(b'x' * (6 * 1024 * 1024)), 'notes.pdf')})
+        self.assertEqual(result.status_code, 302)
+        reader.assert_called_once()
+        result = self.client.post('/notes', data={'title': 'Too large', 'file': (BytesIO(b'x' * (MAX_FILE_BYTES + 1)), 'notes.pdf')})
+        self.assertIn(b'25 MB or less', result.data)
 
     def test_local_tools(self):
         self.assertTrue(local_guide(NOTES)['summary'])
