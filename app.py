@@ -208,6 +208,17 @@ def create_app(database=None):
         return render_template('detail.html', note=note, guide=json.loads(note['guide']),
                                organized=organize_notes(note['body']), answer=answer)
 
+    @app.route('/notes/<int:note_id>/delete', methods=['GET', 'POST'])
+    def delete_note(note_id):
+        note = db().execute('SELECT id, title FROM notes WHERE id = ?', (note_id,)).fetchone()
+        if not note:
+            abort(404)
+        if request.method == 'POST':
+            db().execute('DELETE FROM notes WHERE id = ?', (note_id,))
+            db().commit()
+            return redirect(url_for('index'))
+        return render_template('delete.html', note=note)
+
     @app.errorhandler(413)
     def too_large(error):
         return 'Upload too large. Please use a file of 25 MB or less.', 413
