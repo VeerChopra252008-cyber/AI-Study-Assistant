@@ -5,7 +5,7 @@ from io import BytesIO
 from pathlib import Path
 from unittest.mock import patch
 
-from app import create_app, local_answer, local_guide
+from app import ai_response, create_app, local_answer, local_guide
 
 
 NOTES = ('Photosynthesis converts light energy into chemical energy. '
@@ -16,7 +16,7 @@ NOTES = ('Photosynthesis converts light energy into chemical energy. '
 class StudyAppTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
-        self.env = patch.dict(os.environ, {'OPENAI_API_KEY': ''})
+        self.env = patch.dict(os.environ, {'OPENAI_API_KEY': '', 'OLLAMA_MODEL': ''})
         self.env.start()
         self.app = create_app(Path(self.temp.name) / 'test.sqlite3')
         self.app.config['TESTING'] = True
@@ -48,6 +48,17 @@ class StudyAppTests(unittest.TestCase):
         self.assertTrue(local_guide(NOTES)['summary'])
         self.assertTrue(local_guide(NOTES)['cards'])
         self.assertIn('could not find', local_answer(NOTES, 'quantum submarine'))
+
+    def test_ollama_answer(self):
+        with patch.dict(os.environ, {'OLLAMA_MODEL': 'qwen3:1.7b'}):
+            with patch('urllib.request.urlopen', return_value=BytesIO(b'{"message":{"content":"Light"}}')) as call:
+                self.assertEqual(ai_response(NOTES, 'What does it absorb?'), 'Light')
+                self.assertIn('127.0.0.1:11434', call.call_args.args[0].full_url)
+
+    def test_ollama_fallback(self):
+        with patch.dict(os.environ, {'OLLAMA_MODEL': 'qwen3:1.7b'}):
+            with patch('urllib.request.urlopen', side_effect=OSError('not running')):
+                self.assertIsNone(ai_response(NOTES))
 
 
 if __name__ == '__main__':
