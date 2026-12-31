@@ -9,6 +9,7 @@ A beginner-friendly Flask web app that turns lecture notes into summaries and fl
 - Ask questions about a saved study set.
 - Reopen saved sets from the home page.
 - Use optional local Ollama or OpenAI generation, with a built-in text-based fallback.
+- Browse a formatted study outline with numbered sections, bullet points, and code blocks.
 
 ## Run locally
 
@@ -71,6 +72,8 @@ AI mode sends the notes and any question to the OpenAI API and may incur usage c
 5. The detail page displays the guide. Questions use the AI model when available or retrieve a passage by matching words in the notes.
 
 The local mode uses simple English word matching. It cannot reliably answer questions requiring inference. Scanned PDFs need OCR first, which this project does not provide. Uploads are limited to 25 MB. Extracted text is saved in full without a separate character limit. Pasted notes are subject to the overall request limit of 26 MiB.
+
+The study outline uses `note_format.py` to recognize common headings, lists, and code lines. Formatting is automatic and may need review when PDF extraction mixes columns or tables. The original extracted text remains available on each study set page.
 
 For long notes, the AI receives a bounded selection of excerpts. Guide generation samples across the document, and questions select excerpts by matching words across the notes. The model does not read the entire document in one request. AI outputs can contain mistakes, so compare them with the original notes.
 
