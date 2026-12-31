@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+<a class="back" href="{{ url_for('quiz_home', note_id=note.id) }}">← Quiz generator</a>
+<section class="hero"><div class="eyebrow">{{ quiz.mode }}</div><h1>Practice quiz</h1><p>{{ note.title }} · {{ questions|length }} questions</p></section>
+<form method="post">
+  {% for q in questions %}<fieldset class="panel quiz-question">
+    <legend>Question {{ loop.index }}</legend><p>{{ q.question }}</p>
+    {% set index = loop.index0 %}
+    {% for option in q.options %}<label class="quiz-option"><input type="radio" name="answer_{{ index }}" value="{{ loop.index0 }}" required> {{ option }}</label>{% endfor %}
+  </fieldset>{% endfor %}
+  <button type="submit">Submit answers</button>
+</form>
+{% endblock %}
