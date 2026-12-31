@@ -19,8 +19,12 @@
   </section>
   <aside class="panel">
     <h2>Saved sets</h2>
+    <p class="muted">{{ notes|length }} study set{{ '' if notes|length == 1 else 's' }} in your library</p>
     {% for note in notes %}
-      <a class="saved" href="{{ url_for('detail', note_id=note.id) }}"><strong>{{ note.title }}</strong><small>{{ note.created[:10] }} · Open set →</small></a>
+      <div class="library-item">
+        <a class="saved" href="{{ url_for('detail', note_id=note.id) }}"><strong>{{ note.title }}</strong><small>{{ note.created[:10] }} · Open set →</small></a>
+        <a class="delete-link" href="{{ url_for('delete_note', note_id=note.id) }}">Delete</a>
+      </div>
     {% else %}
       <p class="muted">Your saved study sets will appear here.</p>
     {% endfor %}
